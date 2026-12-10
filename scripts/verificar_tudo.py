@@ -323,8 +323,10 @@ def v_publicar_yml():
         if n not in ("FTP_SERVIDOR", "FTP_USUARIO", "FTP_SENHA", "FTP_PASTA"):
             erros.append(f"publicar.yml: segredo desconhecido {n}")
     ht = "\n".join(l for l in ler(RAIZ / ".htaccess").splitlines() if l.strip() and not l.lstrip().startswith("#"))
-    if re.sub(r"\s+", " ", ht).strip() != '<Files ".ftp-deploy-sync-state.json"> Require all denied </Files>':
-        erros.append(".htaccess: ele fica na raiz do public_html e vale para os outros sistemas; só pode ter a regra que fecha o .ftp-deploy-sync-state.json")
+    combinado = '<Files ".ftp-deploy-sync-state.json"> Require all denied </Files>'
+    sem_www = r'RewriteEngine On RewriteCond %{HTTP_HOST} ^quarksedu\.com\.br$ [NC] RewriteRule ^(.*)$ https://www.quarksedu.com.br/$1 [R=301,L]'   # S3 (10/12/2026): só o endereço sem www
+    if re.sub(r"\s+", " ", ht).strip() not in (combinado, combinado + " " + sem_www):
+        erros.append(".htaccess: ele fica na raiz do public_html e vale para os outros sistemas; só pode ter a regra que fecha o .ftp-deploy-sync-state.json e o redirecionamento do endereço sem www (só com a condição do HTTP_HOST)")
     resultado("publicar.yml envia só os arquivos do site, por FTPS, depois da verificação; .htaccess só com a regra combinada", erros)
 
 

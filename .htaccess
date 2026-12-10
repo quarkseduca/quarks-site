@@ -7,3 +7,10 @@
 <Files ".ftp-deploy-sync-state.json">
   Require all denied
 </Files>
+
+
+# Endereço sem www vai para o www (S3 da análise de SEO, 11/11/2026; feito em 10/12/2026). A condição olha SÓ o
+# endereço quarksedu.com.br: sistema., loja., portal., prof., familia. e os outros têm outro nome e não passam aqui.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^quarksedu\.com\.br$ [NC]
+RewriteRule ^(.*)$ https://www.quarksedu.com.br/$1 [R=301,L]
